@@ -1,12 +1,14 @@
 #Console Option Parser
 
-A parser to get options from command line arguments. All parsed options are returned in a QHash<char,QVariant> map. Except of switches. Some options just switch a boolean value to true.  
-The option which are expected from an application must be defined first. Therefore use class OptionDefinition. An option definition can be fully initialised constructed with the given constructors. They are collected in a QList object and handed to the parser.  
+A parser to get options from command line input. It is based on the GNU getopt. But it returns parsed options in an hash table. The whole code is written in C++ with the Qt framework.  
+It takes the arguments from applications main() function. The parameter from main() are directly passed to the parser.  
+If parsing has finished the parser returns a QHash<char, QVariant> map. These map contains all found options and their values. Values are converted to a given data type and stored in a QVariant object.
+All options which a application expects must be defined. To define options use class OptionDefinition. Create one definition for each option. There are different types of options. Some options can take values. Others do not accept any value or they do simply switch a boolean value to true. Pack those definitions in a QList<OptionDefinition> and pass that list to the constructor of the option parser.  
+Some applications take free arguments which are not introduced from an option. The parser takes such free arguments and stores them in a string list. A QStringList object is inserted into the QHash map with the key character '?'. If you request the value with the key '?' you will get a QVariant object. This QVariant object contains the QStringList with free arguments if there were some given through console input.  
 
-##OptionDefinition
+##OptionDefinition class
 
-The standard constructor creates a invalid option definition. Such an invalid object is only used from the parser. It uses such an object to indicate that an option is satisfied and do not expect a value.
-To define some options for an application use the other constructors.  
+This class has three constructors. The standard constructor should not be used. It is needed by the parser. The two other constructor can create fully initialised option definitions.  
   
 <pre><code>
 OptionDefinition();
@@ -14,21 +16,68 @@ OptionDefinition(const char option, const OptionType optionArgument, const QVari
 OptionDefinition(const char option, bool* pSwitch, const QString& longOption = QString());
 </code></pre>
 
-Required constructor parameter:  
--------------------------------
-__option__  
-Here it needs a character which represent the option. For instance if parser should recognise an option like '-d' the character 'd' should be given.  
+###Required constructor parameter:  
+
+- __option__  
+A single char value which represent the option. To parse an option like '-v' this value should be the character 'c'.  
   
-__optionArgument__  
-This is an enum type. It could be one of: NeedArgument, OptionalArgument and NoArgument.  
-_NeedArgument_ means that this option requires a value. To this option MUST follow a value in the console input.  
-_OptionalArgument_ means that this option can take a value but it is not necessary to provide a value to this option.  
-_NoArgument_ means that this option do not take any value.  
+- __optionArgument__  
+This parameter can be one of three values.  
+NeedArgument if option MUST take a value. Parser stops with an error if no value is given to that option.  
+OptionalArgument if this option can take a value but do not need any value.  
+NoArgument if option do not take any value. If this option has a value the parser stops with an error.  
   
+- __pSwitch__  
+A pointer to a boolean value. This boolean will be set to true if this option was found.  
+
 Optional parameter:  
 -------------------
-_dataType_ specifies which type of value does this option take. It can be one of Qt's QVariant types. A parsed value will be converted to that data type.  
+- __dataType__  
+Specifies a data type of a given value. Standard is QString if no other is set. The data type is one of QVariant types from the Qt framework.  
   
-__formatString__ can be required of some options to parse the value. Qt's classes QTime, QDate and QDateTime can handle such format strings to parse a value.  
+- __formatString__  
+Some data types require a format string. The types QTime, QDate and QDateTime from Qt use format strings to parse a string for it.  
   
-__longOption__ gives this option a long name. For instance an option '-f' can also be called with '--file' if the long name 'file' is given.  
+- __longOption__  
+Each option can get a long name. They can be call from command line with the single character or with the long name. For instance the option '-f' can get a long name like 'file' with that name it can be call as '--file' from command line.  
+
+
+##OptionParser class
+
+<pre><code>
+bool verbose = false;
+
+QList<OptionDefinition> definitionList;
+definitionList << OptionDefinition('a', NoArgument);
+definitionList << OptionDefinition('l', OptionalArgument, QVariant::Int, QString(), QString("length"));
+definitionList << OptionDefinition('w', NeedArgument, QVariant::Double);
+definitionList << OptionDefinition('v', &verbose, QString("verbose"));
+definitionList << OptionDefinition('t', NeedArgument, QVariant::Time, QString("h:mm"), QString("time"));
+
+OptionParser parser(definitionList);
+OptionTable optionTable = parser.parseParameter(argc, argv, 1);
+</code></pre>
+
+The above code example can parse an input like:  
+
+<pre><code>
+appName -a -l12 -w 0.34129 --verbose -t 12:34
+appName -al12 -w0.34129 -v -t12:34
+appName -al 12 -w 0.34129 --time 12:34 --verbose
+appName -val12 -w0.34129 --time=12:34
+</pre></code>
+
+This will lead to a QHash<char, QVariant> map as follows:  
+  
+a	--->	QVariant()  
+l	--->	QVariant(12)  
+w	--->	QVariant(0.34129)  
+t	--->	QVariant(QTime(12:34))  
+  
+and boolean value 'verbose' will be set to true.  
+  
+Free arguments can appear any where in the command line input. But they should not follow an option which can take a value. In that case the argument is set to the option as option argument.  
+  
+appName -a hallo -w 12.567 fritz -l34 henk --verbose  
+  
+In the above example are three free arguments. The strings 'hallo', 'fritz' and 'henk' are stored in a QStringList object. These string list object is wrapped from a QVariant and is to find in the OptionTable object (QHash). It can be retrieved with the hash key character '?'.  
