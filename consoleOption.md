@@ -16,22 +16,21 @@ OptionDefinition(const char option, const OptionType optionArgument, const QVari
 OptionDefinition(const char option, bool* pSwitch, const QString& longOption = QString());
 </code></pre>
 
-###Required constructor parameter:  
+####Required constructor parameter:  
 
 - __option__  
 A single char value which represent the option. To parse an option like '-v' this value should be the character 'c'.  
   
 - __optionArgument__  
 This parameter can be one of three values.  
-NeedArgument if option MUST take a value. Parser stops with an error if no value is given to that option.  
-OptionalArgument if this option can take a value but do not need any value.  
-NoArgument if option do not take any value. If this option has a value the parser stops with an error.  
+_NeedArgument_ if option MUST take a value. Parser stops with an error if no value is given to that option.  
+_OptionalArgument_ if this option can take a value but do not need any value.  
+_NoArgument_ if option do not take any value. If this option has a value the parser stops with an error.  
   
 - __pSwitch__  
 A pointer to a boolean value. This boolean will be set to true if this option was found.  
 
-Optional parameter:  
--------------------
+####Optional parameter:  
 - __dataType__  
 Specifies a data type of a given value. Standard is QString if no other is set. The data type is one of QVariant types from the Qt framework.  
   
@@ -65,19 +64,31 @@ appName -a -l12 -w 0.34129 --verbose -t 12:34
 appName -al12 -w0.34129 -v -t12:34
 appName -al 12 -w 0.34129 --time 12:34 --verbose
 appName -val12 -w0.34129 --time=12:34
-</pre></code>
+</code></pre>
 
 This will lead to a QHash<char, QVariant> map as follows:  
   
-a	--->	QVariant()  
-l	--->	QVariant(12)  
-w	--->	QVariant(0.34129)  
-t	--->	QVariant(QTime(12:34))  
+<table>
+  <tr>
+    <td>a</td><td>---></td><td>QVariant()</td>
+  </tr>
+  <tr>
+    <td>l</td><td>---></td><td>QVariant(12)</td>
+  </tr>
+  <tr>  
+    <td>w</td><td>---></td><td>QVariant(0.34129)</td>
+  </tr>
+  <tr>  
+    <td>t</td><td>---></td><td>QVariant(QTime(12:34))</td>
+  </tr>
+</table>  
   
 and boolean value 'verbose' will be set to true.  
   
 Free arguments can appear any where in the command line input. But they should not follow an option which can take a value. In that case the argument is set to the option as option argument.  
   
+<pre><code>
 appName -a hallo -w 12.567 fritz -l34 henk --verbose  
+</code></pre>
   
 In the above example are three free arguments. The strings 'hallo', 'fritz' and 'henk' are stored in a QStringList object. These string list object is wrapped from a QVariant and is to find in the OptionTable object (QHash). It can be retrieved with the hash key character '?'.  
