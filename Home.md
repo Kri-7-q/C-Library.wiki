@@ -19,4 +19,4 @@ If an option should have a long name and take a string value for sure:
   
 OptionDefinition option('f', NeedArgument, Variant::String, String(), String("file"));  
   
-This will match _-f <fileName>_ as well as _--file=<fileNAme>__ and _--file <fileName>_.  
+This will match _-f fileName_ as well as _--file=fileNAme__ and _--file fileName_.  
