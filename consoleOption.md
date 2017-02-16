@@ -69,6 +69,9 @@ appName -val12 -w0.34129 --time=12:34
 This will lead to a QHash<char, QVariant> map as follows:  
   
 <table>
+  <th>
+    <td>Key</td><td></td><td>Value</td>
+  </th>
   <tr>
     <td>a</td><td>---></td><td>QVariant()</td>
   </tr>
