@@ -15,6 +15,7 @@ OptionDefinition(const char option, bool* pSwitch, const QString& longOption = Q
 </code></pre>
 
 Required constructor parameter:  
+-------------------------------
 __option__  
 Here it needs a character which represent the option. For instance if parser should recognise an option like '-d' the character 'd' should be given.  
   
@@ -25,6 +26,7 @@ _OptionalArgument_ means that this option can take a value but it is not necessa
 _NoArgument_ means that this option do not take any value.  
   
 Optional parameter:  
+-------------------
 _dataType_ specifies which type of value does this option take. It can be one of Qt's QVariant types. A parsed value will be converted to that data type.  
   
 __formatString__ can be required of some options to parse the value. Qt's classes QTime, QDate and QDateTime can handle such format strings to parse a value.  
