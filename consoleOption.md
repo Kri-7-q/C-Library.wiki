@@ -9,7 +9,7 @@ The standard constructor creates a invalid option definition. Such an invalid ob
 To define some options for an application use the other constructors.  
 Do the following if you like to define an option like _-c_ which do not take any value.  
   
-OptionDefinition option('c', NoArgument);
+<pre><code>OptionDefinition option('c', NoArgument);</code></pre>
 
 For an option _-b_ which take a integer value or not:  
   
