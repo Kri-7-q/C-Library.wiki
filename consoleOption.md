@@ -7,16 +7,9 @@ The option which are expected from an application must be defined first. Therefo
 
 The standard constructor creates a invalid option definition. Such an invalid object is only used from the parser. It uses such an object to indicate that an option is satisfied and do not expect a value.
 To define some options for an application use the other constructors.  
-Do the following if you like to define an option like _-c_ which do not take any value.  
   
-<pre><code>OptionDefinition option('c', NoArgument);</code></pre>
-
-For an option _-b_ which take a integer value or not:  
-  
-OptionDefinition option('b', OptionalArgument, QVariant::Int);  
-  
-If an option should have a long name and take a string value for sure:  
-  
-OptionDefinition option('f', NeedArgument, Variant::String, String(), String("file"));  
-  
-This will match _-f fileName_ as well as _--file=fileNAme__ and _--file fileName_.  
+<pre><code>
+OptionDefinition();
+OptionDefinition(const char option, const OptionType optionArgument, const QVariant::Type dataType = QVariant::String, const QString& formatString = QString(), const QString& longOption = QString());
+OptionDefinition(const char option, bool* pSwitch, const QString& longOption = QString());
+</code></pre>
