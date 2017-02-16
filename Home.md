@@ -1,6 +1,6 @@
 #Manual
 
-Console option parser
+[Console option parser](consoleOption)  
 
 Binary tree
 
