@@ -1,4 +1,4 @@
-#Console Option Parser
+# Console Option Parser
 
 A parser to get options from command line input. It is based on the GNU getopt. But it returns parsed options in an hash table. The whole code is written in C++ with the Qt framework.  
 It takes the arguments from applications main() function. The parameter from main() are directly passed to the parser.  
@@ -6,7 +6,7 @@ If parsing has finished the parser returns a QHash<char, QVariant> map. These ma
 All options which a application expects must be defined. To define options use class OptionDefinition. Create one definition for each option. There are different types of options. Some options can take values. Others do not accept any value or they do simply switch a boolean value to true. Pack those definitions in a QList<OptionDefinition> and pass that list to the constructor of the option parser.  
 Some applications take free arguments which are not introduced from an option. The parser takes such free arguments and stores them in a string list. A QStringList object is inserted into the QHash map with the key character '?'. If you request the value with the key '?' you will get a QVariant object. This QVariant object contains the QStringList with free arguments if there were some given through console input.  
 
-##OptionDefinition class
+## OptionDefinition class
 
 This class has three constructors. The standard constructor should not be used. It is needed by the parser. The two other constructor can create fully initialised option definitions.  
   
@@ -16,7 +16,7 @@ OptionDefinition(const char option, const OptionType optionArgument, const QVari
 OptionDefinition(const char option, bool* pSwitch, const QString& longOption = QString());
 </code></pre>
 
-####Required constructor parameter:  
+#### Required constructor parameter:  
 
 - __option__  
 A single char value which represent the option. To parse an option like '-v' this value should be the character 'c'.  
@@ -30,7 +30,7 @@ _NoArgument_ if option do not take any value. If this option has a value the par
 - __pSwitch__  
 A pointer to a boolean value. This boolean will be set to true if this option was found.  
 
-####Optional parameter:  
+#### Optional parameter:  
 - __dataType__  
 Specifies a data type of a given value. Standard is QString if no other is set. The data type is one of QVariant types from the Qt framework.  
   
@@ -41,7 +41,7 @@ Some data types require a format string. The types QTime, QDate and QDateTime fr
 Each option can get a long name. They can be call from command line with the single character or with the long name. For instance the option '-f' can get a long name like 'file' with that name it can be call as '--file' from command line.  
 
 
-##OptionParser class
+## OptionParser class
 
 <pre><code>
 bool verbose = false;
